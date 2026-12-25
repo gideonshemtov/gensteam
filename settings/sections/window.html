@@ -2,14 +2,24 @@
     <div class="setting-group-title">Window Settings</div>
 
     <div class="setting-item">
-        <label class="setting-label">Default Width</label>
-        <div class="setting-description">Default window width in pixels (800-3840)</div>
+        <label class="setting-label">Start Mode</label>
+        <div class="setting-description">How the game window opens. Windowed uses the size below; Maximized fills the screen; Full Screen hides the window frame. Applies on next launch</div>
+        <select class="setting-input" data-path="window.startMode">
+            <option value="windowed">Windowed</option>
+            <option value="maximized">Maximized</option>
+            <option value="fullscreen">Full Screen</option>
+        </select>
+    </div>
+
+    <div class="setting-item">
+        <label class="setting-label">Windowed Width</label>
+        <div class="setting-description">Windowed mode width in pixels (800-3840). The default 1400 fits 80-column game output and the magic map together. Applies on next launch</div>
         <input type="number" class="setting-input" data-path="window.width" min="800" max="3840">
     </div>
 
     <div class="setting-item">
-        <label class="setting-label">Default Height</label>
-        <div class="setting-description">Default window height in pixels (600-2160)</div>
+        <label class="setting-label">Windowed Height</label>
+        <div class="setting-description">Windowed mode height in pixels (600-2160). Applies on next launch</div>
         <input type="number" class="setting-input" data-path="window.height" min="600" max="2160">
     </div>
 </div>

@@ -12,6 +12,8 @@ class BrowserWindow {
   constructor(options) {
     this.options = options;
     this.destroyed = false;
+    this.maximized = false;
+    this.fullScreen = false;
     this.executedScripts = [];
     this._handlers = {};
     this.webContents = {
@@ -43,7 +45,12 @@ class BrowserWindow {
       },
     };
   }
-  maximize() {}
+  maximize() {
+    this.maximized = true;
+  }
+  setFullScreen(value) {
+    this.fullScreen = Boolean(value);
+  }
   loadURL(url) {
     loadedUrls.push(url);
   }
@@ -76,6 +83,9 @@ const electronStub = {
     on: () => {},
   },
   BrowserWindow,
+  screen: {
+    getPrimaryDisplay: () => ({ workAreaSize: { width: 1920, height: 1080 } }),
+  },
   Menu: {
     setApplicationMenu: () => {},
     buildFromTemplate: (template) => template,

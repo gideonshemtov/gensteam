@@ -34,7 +34,9 @@ test('loads defaults when no settings file exists', () => {
 
   assert.equal(settings.ui.showButtonPanel, true);
   assert.equal(settings.ui.buttonPanelWidth, 50);
-  assert.equal(settings.window.width, 1280);
+  assert.equal(settings.window.startMode, 'maximized');
+  assert.equal(settings.window.width, 1400);
+  assert.equal(settings.window.height, 900);
   assert.deepEqual(settings.timers.activeTimers, []);
   assert.equal(settings.sounds.enabled, true);
   assert.equal(settings.hotkeys.enabled, true);
@@ -117,6 +119,45 @@ test('migrates legacy settings that still contain game.startUrl', () => {
 
   assert.ok(!('game' in settings), 'legacy game section should be dropped');
   assert.equal(settings.ui.showButtonPanel, false, 'other settings should be preserved');
+});
+
+test('migrates the old 1280x800 window default to the wider default', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gensteam-settings-'));
+  tempDirs.push(dir);
+  electronStub.app.getPath = () => dir;
+
+  fs.writeFileSync(
+    path.join(dir, 'settings.json'),
+    JSON.stringify({ window: { width: 1280, height: 800 } }),
+  );
+
+  const sm = new SettingsManager();
+  assert.equal(sm.get('window.width'), 1400);
+  assert.equal(sm.get('window.height'), 900);
+});
+
+test('keeps a custom window size during migration', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gensteam-settings-'));
+  tempDirs.push(dir);
+  electronStub.app.getPath = () => dir;
+
+  fs.writeFileSync(
+    path.join(dir, 'settings.json'),
+    JSON.stringify({ window: { width: 1600, height: 800 } }),
+  );
+
+  const sm = new SettingsManager();
+  assert.equal(sm.get('window.width'), 1600);
+  assert.equal(sm.get('window.height'), 800);
+});
+
+test('window start mode accepts windowed, maximized and fullscreen', () => {
+  const { sm } = makeManager();
+  for (const mode of ['windowed', 'maximized', 'fullscreen']) {
+    sm.set('window.startMode', mode);
+    assert.equal(sm.get('window.startMode'), mode);
+  }
+  assert.throws(() => sm.set('window.startMode', 'bogus'));
 });
 
 test('export/import round-trips the settings', () => {

@@ -128,6 +128,15 @@ if (!gotSingleInstanceLock) {
 
     session.defaultSession.setPermissionRequestHandler((_wc, _perm, callback) => callback(false));
 
+    // Ctrl+, is handled here on Windows/Linux because Chromium would display
+    // the menu accelerator as "Ctrl+Comma" instead of "Ctrl+,".
+    app.on('web-contents-created', (_event, contents) => {
+      contents.on('before-input-event', (event, input) => {
+        const win = BrowserWindow.fromWebContents(contents) || (windowManager && windowManager.getWindow());
+        menuBuilder.handlePreferencesShortcut(event, input, win);
+      });
+    });
+
     const win = createWindow();
 
     // Bring the game window to the front while the launch handoff is still in

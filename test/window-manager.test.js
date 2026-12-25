@@ -7,10 +7,10 @@ const { WindowManager, GAME_URL, GAME_ORIGIN } = require('../js/WindowManager');
 const { loadedUrls } = require('./helpers/electron-stub');
 const { fakeSettings } = require('./helpers/test-utils');
 
-function makeSettingsManager() {
+function makeSettingsManager(windowOverrides = {}) {
   return fakeSettings({
     ui: { hideMenuBar: false, zoomLevel: 2 },
-    window: { width: 1280, height: 800 },
+    window: { width: 1280, height: 800, ...windowOverrides },
     // Leftover value that must now be ignored in favour of the hardcoded URL.
     game: { startUrl: 'https://evil.example' },
     timers: { activeTimers: [] },
@@ -80,4 +80,50 @@ test('zoom changes show the reusable toast with the percentage', () => {
   const injected = win.executedScripts.join('\n');
   assert.ok(injected.includes('window.pageToast'));
   assert.ok(injected.includes("'158%'"));
+});
+
+test('create() maximizes by default like before', () => {
+  const manager = new WindowManager(makeSettingsManager(), { createMenu: () => ({}) }, null);
+  const win = manager.create();
+
+  assert.equal(win.maximized, true);
+  assert.equal(win.fullScreen, false);
+});
+
+test('windowed start mode uses the configured size without maximizing', () => {
+  const manager = new WindowManager(
+    makeSettingsManager({ startMode: 'windowed', width: 1400, height: 900 }),
+    { createMenu: () => ({}) },
+    null,
+  );
+  const win = manager.create();
+
+  assert.equal(win.options.width, 1400);
+  assert.equal(win.options.height, 900);
+  assert.equal(win.maximized, false);
+  assert.equal(win.fullScreen, false);
+});
+
+test('fullscreen start mode enters full screen', () => {
+  const manager = new WindowManager(
+    makeSettingsManager({ startMode: 'fullscreen' }),
+    { createMenu: () => ({}) },
+    null,
+  );
+  const win = manager.create();
+
+  assert.equal(win.fullScreen, true);
+  assert.equal(win.maximized, false);
+});
+
+test('windowed size is clamped to the display work area', () => {
+  const manager = new WindowManager(
+    makeSettingsManager({ startMode: 'windowed', width: 3000, height: 2000 }),
+    { createMenu: () => ({}) },
+    null,
+  );
+  const win = manager.create();
+
+  assert.equal(win.options.width, 1920);
+  assert.equal(win.options.height, 1080);
 });

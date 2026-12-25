@@ -1,5 +1,5 @@
 // WindowManager.js
-const { BrowserWindow, shell, Menu } = require('electron');
+const { BrowserWindow, shell, Menu, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { applyZoom, stepZoom, ZOOM_STEP, zoomPercent } = require('./ZoomController');
@@ -77,6 +77,31 @@ function initializeButtonPanelAndTimers(win, settings) {
   `);
 }
 
+// Default output layout in the Genesis web client (see the site CSS):
+// - 80 columns at 14px Source Code Pro are 80 * 8.4 = 672px.
+// - With the default button panel, #main loses 50px panel + 2rem (32px) and
+//   the output wrapper loses 42px of margins/padding/border.
+//   (672 + 50 + 32 + 42) / 0.6 = 1327px, so the 1400px default leaves room
+//   for the window frame and scrollbar. The 40% sidebar is then wide enough
+//   for the magic map too.
+function windowedBounds(windowSettings) {
+  const requested = {
+    width: windowSettings?.width ?? 1400,
+    height: windowSettings?.height ?? 900,
+  };
+
+  try {
+    const { workAreaSize } = screen.getPrimaryDisplay();
+    return {
+      width: Math.min(requested.width, workAreaSize.width),
+      height: Math.min(requested.height, workAreaSize.height),
+    };
+  } catch {
+    // Keep the configured size if the display cannot be queried.
+    return requested;
+  }
+}
+
 class WindowManager {
   constructor(settingsManager, menuBuilder, findBarManager) {
     this.settingsManager = settingsManager;
@@ -88,10 +113,11 @@ class WindowManager {
 
   create() {
     const settings = this.settingsManager.get();
+    const bounds = windowedBounds(settings.window);
     
     this.win = new BrowserWindow({
-      width: settings.window.width,
-      height: settings.window.height,
+      width: bounds.width,
+      height: bounds.height,
       backgroundColor: '#000000',
       // On macOS the window is shown inactive first and only brought forward by
       // the guarded launch activation (see main.js), so creating it must not
@@ -106,8 +132,7 @@ class WindowManager {
       },
     });
 
-    // Maximize the window on start
-    this.win.maximize();
+    this.applyStartMode(settings.window.startMode);
 
     // Load Genesis web client
     this.win.loadURL(GAME_URL);
@@ -135,6 +160,15 @@ class WindowManager {
     this.setupCloseHandler();
 
     return this.win;
+  }
+
+  applyStartMode(startMode) {
+    if (startMode === 'fullscreen') {
+      this.win.setFullScreen(true);
+    } else if (startMode !== 'windowed') {
+      // Maximized is the default and preserves the original startup behaviour.
+      this.win.maximize();
+    }
   }
 
   setupSettingsListener() {

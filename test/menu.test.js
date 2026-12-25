@@ -34,7 +34,7 @@ test('the primary menu holds Preferences and a Quit/Exit item', () => {
   assert.ok(primary, `expected a ${primaryMenuLabel} menu`);
 
   assert.ok(
-    findMenuItem(primary.submenu, 'Preferences...'),
+    primary.submenu.find((item) => item.label?.startsWith('Preferences...')),
     `${primaryMenuLabel} should contain Preferences`,
   );
 
@@ -75,4 +75,43 @@ test('Edit provides the standard clipboard roles', () => {
 test('Help contains About', () => {
   const help = findMenuItem(template, 'Help');
   assert.ok(findMenuItem(help.submenu, 'About'), 'Help should contain About');
+});
+
+test('Preferences menu item shows a literal comma shortcut off macOS', () => {
+  if (process.platform === 'darwin') {
+    return;
+  }
+  const preferences = template.find((item) => item.label === primaryMenuLabel)
+    .submenu.find((item) => item.label?.startsWith('Preferences...'));
+
+  assert.ok(preferences.label.includes('Ctrl+,'));
+  assert.ok(!preferences.label.includes('Comma'));
+  assert.equal(preferences.accelerator, undefined);
+});
+
+test('Ctrl+, opens Preferences off macOS', () => {
+  if (process.platform === 'darwin') {
+    return;
+  }
+  let opened = 0;
+  const settingsWindow = {
+    isOpen: () => false,
+    create: () => { opened += 1; },
+    window: { focus: () => {} },
+  };
+  const builder = new MenuBuilder(
+    fakeSettings({ ui: { showButtonPanel: true, hideMenuBar: false, zoomLevel: 0 } }),
+    settingsWindow,
+    () => {},
+  );
+  let prevented = false;
+  const handled = builder.handlePreferencesShortcut(
+    { preventDefault: () => { prevented = true; } },
+    { control: true, alt: false, meta: false, key: ',', code: 'Comma' },
+    new electronStub.BrowserWindow({}),
+  );
+
+  assert.equal(handled, true);
+  assert.equal(prevented, true);
+  assert.equal(opened, 1);
 });

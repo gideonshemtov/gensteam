@@ -56,17 +56,41 @@ class MenuBuilder {
   }
 
   preferencesItem(win) {
-    return {
-      label: 'Preferences...',
-      accelerator: process.platform === 'darwin' ? 'Cmd+,' : 'Ctrl+,',
-      click: () => {
-        if (!this.settingsWindow.isOpen()) {
-          this.settingsWindow.create(win);
-        } else {
-          this.settingsWindow.window.focus();
-        }
-      },
+    const isMac = process.platform === 'darwin';
+    const item = {
+      // Electron's non-mac menu renders the comma accelerator as "Comma"
+      // (Chromium's localized key name), so show the literal key in the label
+      // there and handle the shortcut in handlePreferencesShortcut().
+      label: isMac ? 'Preferences...' : 'Preferences...        Ctrl+,',
+      click: () => this.openPreferences(win),
     };
+    if (isMac) {
+      item.accelerator = 'Cmd+,';
+    }
+    return item;
+  }
+
+  openPreferences(win) {
+    if (!this.settingsWindow.isOpen()) {
+      this.settingsWindow.create(win);
+    } else {
+      this.settingsWindow.window.focus();
+    }
+  }
+
+  handlePreferencesShortcut(event, input, win) {
+    if (process.platform === 'darwin') {
+      return false;
+    }
+    if (!input.control || input.alt || input.meta) {
+      return false;
+    }
+    if (input.key !== ',' && input.code !== 'Comma') {
+      return false;
+    }
+    event.preventDefault();
+    this.openPreferences(win);
+    return true;
   }
 
   editMenu() {

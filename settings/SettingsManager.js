@@ -147,19 +147,28 @@ class SettingsManager {
         window: {
           type: 'object',
           properties: {
+            // 1400x900 is the practical minimum for the game layout: 80 columns
+            // of 14px game output beside the magic map, even with the default
+            // button panel shown. See js/WindowManager.js for the calculation.
+            startMode: {
+              type: 'string',
+              enum: ['windowed', 'maximized', 'fullscreen'],
+              default: 'maximized',
+              description: 'How the game window opens: windowed, maximized, or fullscreen'
+            },
             width: {
               type: 'number',
-              default: 1280,
+              default: 1400,
               minimum: 800,
               maximum: 3840,
-              description: 'Default window width'
+              description: 'Windowed mode width in pixels'
             },
             height: {
               type: 'number',
-              default: 800,
+              default: 900,
               minimum: 600,
               maximum: 2160,
-              description: 'Default window height'
+              description: 'Windowed mode height in pixels'
             }
           },
           additionalProperties: false
@@ -315,6 +324,13 @@ class SettingsManager {
         const { volume, ...rest } = sound;
         return rest;
       });
+    }
+    // Migration: The old 1280x800 default wrapped the game's 80-column output
+    // once the button panel was shown. Move untouched old defaults to the new
+    // layout-aware size while leaving custom sizes alone.
+    if (settings.window?.width === 1280 && settings.window?.height === 800) {
+      settings.window.width = 1400;
+      settings.window.height = 900;
     }
     return settings;
   }

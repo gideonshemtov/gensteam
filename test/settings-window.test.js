@@ -58,6 +58,17 @@ test('dims the game window while preferences are open and restores it on close',
   );
 });
 
+function findPreferencesItem(template) {
+  for (const item of template) {
+    if (item.label?.startsWith('Preferences...')) return item;
+    if (item.submenu) {
+      const found = item.submenu.find((sub) => sub.label?.startsWith('Preferences...'));
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
 test('the Preferences menu item passes the game window to the settings window', () => {
   let createdWith = null;
   const settingsWindow = {
@@ -70,7 +81,7 @@ test('the Preferences menu item passes the game window to the settings window', 
   const gameWindow = { id: 'game-window' };
   const template = builder.createMenu(gameWindow, null);
 
-  findMenuItem(template, 'Preferences...').click();
+  findPreferencesItem(template).click();
 
   assert.equal(createdWith, gameWindow);
 });
@@ -87,7 +98,7 @@ test('an already-open Preferences window is focused rather than recreated', () =
   const builder = new MenuBuilder(makeSettingsManager(), settingsWindow);
   const template = builder.createMenu({ id: 'game-window' }, null);
 
-  findMenuItem(template, 'Preferences...').click();
+  findPreferencesItem(template).click();
 
   assert.equal(focused, true);
   assert.equal(created, false);

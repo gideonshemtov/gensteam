@@ -90,6 +90,7 @@ test('data-path inputs cover the editable settings', () => {
     'hotkeys.enabled',
     'sounds.enabled',
     'sounds.masterVolume',
+    'window.startMode',
     'window.width',
     'window.height',
   ]) {
