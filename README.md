@@ -255,7 +255,7 @@ The application can be customized through the preferences window (**View → Pre
 - **Button Configuration**: Customize command buttons
 - **Hotkey Configuration**: Bind key combinations to commands
 - **Sound Settings**: Enable sounds, master volume, and sound mappings
-- **Window Settings**: Start mode (windowed, maximized, or full screen) and windowed default size (1400×900 by default, sized for 80-column game output beside the magic map)
+- **Window Settings**: Start mode (windowed, maximized, or full screen) and windowed size (1400×900 initial default, sized for 80-column game output beside the magic map). The last window state and size are remembered when the game closes
 - **JSON Editor**: Direct editing of the full settings file
 
 ## Security Features

@@ -127,3 +127,88 @@ test('windowed size is clamped to the display work area', () => {
   assert.equal(win.options.width, 1920);
   assert.equal(win.options.height, 1080);
 });
+
+test('remembers the window state and size when the window closes', () => {
+  const settingsManager = makeSettingsManager({
+    startMode: 'maximized',
+    width: 1400,
+    height: 900,
+  });
+  const manager = new WindowManager(settingsManager, { createMenu: () => ({}) }, null);
+  const win = manager.create();
+
+  win.unmaximize();
+  win.setBounds({ width: 1600, height: 1000 });
+  win.emit('close');
+
+  assert.equal(settingsManager.get('window.startMode'), 'windowed');
+  assert.equal(settingsManager.get('window.width'), 1600);
+  assert.equal(settingsManager.get('window.height'), 1000);
+});
+
+test('remembers the maximized state while keeping the restore size', () => {
+  const settingsManager = makeSettingsManager({ startMode: 'windowed', width: 1400, height: 900 });
+  const manager = new WindowManager(settingsManager, { createMenu: () => ({}) }, null);
+  const win = manager.create();
+
+  win.setBounds({ width: 1200, height: 800 });
+  win.maximize();
+  win.emit('close');
+
+  assert.equal(settingsManager.get('window.startMode'), 'maximized');
+  assert.equal(settingsManager.get('window.width'), 1200);
+  assert.equal(settingsManager.get('window.height'), 800);
+});
+
+test('remembers fullscreen state on close', () => {
+  const settingsManager = makeSettingsManager({ startMode: 'windowed', width: 1400, height: 900 });
+  const manager = new WindowManager(settingsManager, { createMenu: () => ({}) }, null);
+  const win = manager.create();
+
+  win.setFullScreen(true);
+  win.emit('close');
+
+  assert.equal(settingsManager.get('window.startMode'), 'fullscreen');
+});
+
+test('remembered window sizes are clamped to the settings schema range', () => {
+  const settingsManager = makeSettingsManager({ startMode: 'windowed', width: 1400, height: 900 });
+  const manager = new WindowManager(settingsManager, { createMenu: () => ({}) }, null);
+  const win = manager.create();
+
+  win.setBounds({ width: 5000, height: 300 });
+  win.emit('close');
+
+  assert.equal(settingsManager.get('window.width'), 3840);
+  assert.equal(settingsManager.get('window.height'), 600);
+});
+
+test('remembering window state does not notify settings subscribers', () => {
+  const settingsManager = makeSettingsManager({ startMode: 'windowed', width: 1400, height: 900 });
+  const manager = new WindowManager(settingsManager, { createMenu: () => ({}) }, null);
+  const win = manager.create();
+
+  let notified = 0;
+  settingsManager.subscribe(() => { notified += 1; });
+  win.setBounds({ width: 1600, height: 1000 });
+  win.emit('close');
+
+  assert.equal(notified, 0);
+});
+
+test('restores the remembered state and size on the next launch', () => {
+  const settingsManager = makeSettingsManager({ startMode: 'windowed', width: 1400, height: 900 });
+  const first = new WindowManager(settingsManager, { createMenu: () => ({}) }, null);
+  const firstWin = first.create();
+
+  firstWin.setBounds({ width: 1600, height: 1000 });
+  firstWin.emit('close');
+
+  const second = new WindowManager(settingsManager, { createMenu: () => ({}) }, null);
+  const secondWin = second.create();
+
+  assert.equal(secondWin.maximized, false);
+  assert.equal(secondWin.fullScreen, false);
+  assert.equal(secondWin.options.width, 1600);
+  assert.equal(secondWin.options.height, 1000);
+});

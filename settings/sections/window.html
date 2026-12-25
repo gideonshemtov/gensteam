@@ -3,7 +3,7 @@
 
     <div class="setting-item">
         <label class="setting-label">Start Mode</label>
-        <div class="setting-description">How the game window opens. Windowed uses the size below; Maximized fills the screen; Full Screen hides the window frame. Applies on next launch</div>
+        <div class="setting-description">How the game window opens. Windowed uses the size below; Maximized fills the screen; Full Screen hides the window frame. The last state is remembered automatically when the game window closes; change this to override it for the next launch</div>
         <select class="setting-input" data-path="window.startMode">
             <option value="windowed">Windowed</option>
             <option value="maximized">Maximized</option>
@@ -13,13 +13,13 @@
 
     <div class="setting-item">
         <label class="setting-label">Windowed Width</label>
-        <div class="setting-description">Windowed mode width in pixels (800-3840). The default 1400 fits 80-column game output and the magic map together. Applies on next launch</div>
+        <div class="setting-description">Windowed mode width in pixels (800-3840). The default 1400 fits 80-column game output and the magic map together. Remembered automatically when the game window closes</div>
         <input type="number" class="setting-input" data-path="window.width" min="800" max="3840">
     </div>
 
     <div class="setting-item">
         <label class="setting-label">Windowed Height</label>
-        <div class="setting-description">Windowed mode height in pixels (600-2160). Applies on next launch</div>
+        <div class="setting-description">Windowed mode height in pixels (600-2160). Remembered automatically when the game window closes</div>
         <input type="number" class="setting-input" data-path="window.height" min="600" max="2160">
     </div>
 </div>

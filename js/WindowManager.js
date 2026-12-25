@@ -102,6 +102,44 @@ function windowedBounds(windowSettings) {
   }
 }
 
+// Keep remembered sizes inside the settings schema's valid range so saving
+// the last window state can never fail validation.
+const MIN_WINDOW_WIDTH = 800;
+const MAX_WINDOW_WIDTH = 3840;
+const MIN_WINDOW_HEIGHT = 600;
+const MAX_WINDOW_HEIGHT = 2160;
+
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, Math.round(value)));
+}
+
+function currentWindowState(win) {
+  let startMode = 'windowed';
+  try {
+    if (win.isFullScreen()) {
+      startMode = 'fullscreen';
+    } else if (win.isMaximized()) {
+      startMode = 'maximized';
+    }
+  } catch {
+    // Fall back to windowed if the state cannot be queried.
+  }
+
+  let bounds = null;
+  try {
+    bounds = win.getNormalBounds ? win.getNormalBounds() : null;
+  } catch {
+    bounds = null;
+  }
+
+  const state = { startMode };
+  if (bounds && Number.isFinite(bounds.width) && Number.isFinite(bounds.height)) {
+    state.width = clamp(bounds.width, MIN_WINDOW_WIDTH, MAX_WINDOW_WIDTH);
+    state.height = clamp(bounds.height, MIN_WINDOW_HEIGHT, MAX_WINDOW_HEIGHT);
+  }
+  return state;
+}
+
 class WindowManager {
   constructor(settingsManager, menuBuilder, findBarManager) {
     this.settingsManager = settingsManager;
@@ -274,9 +312,52 @@ class WindowManager {
   }
 
   setupCloseHandler() {
+    // Remember how the window was left so the next launch reopens it in the
+    // same state and, when windowed, at the same size.
+    this.win.on('close', () => {
+      this.rememberWindowState();
+    });
+
     this.win.on('closed', () => {
       this.findBarManager.close();
     });
+  }
+
+  rememberWindowState() {
+    if (!this.win || this.win.isDestroyed()) {
+      return;
+    }
+
+    const state = currentWindowState(this.win);
+
+    try {
+      const next = JSON.parse(JSON.stringify(this.settingsManager.get() || {}));
+      next.window = { ...(next.window || {}) };
+      next.window.startMode = state.startMode;
+      if (state.width !== undefined) {
+        next.window.width = state.width;
+      }
+      if (state.height !== undefined) {
+        next.window.height = state.height;
+      }
+
+      if (typeof this.settingsManager.save === 'function') {
+        // Do not notify subscribers: the window is closing and settings panes
+        // must not push changes to a page that is going away.
+        this.settingsManager.save(next, { notify: false });
+      } else {
+        this.settingsManager.set('window.startMode', next.window.startMode, { notify: false });
+        if (state.width !== undefined) {
+          this.settingsManager.set('window.width', next.window.width, { notify: false });
+        }
+        if (state.height !== undefined) {
+          this.settingsManager.set('window.height', next.window.height, { notify: false });
+        }
+      }
+    } catch (error) {
+      // Never block the window from closing because a setting could not save.
+      console.warn('Failed to remember window state:', error);
+    }
   }
 
   setupZoomHandler() {

@@ -48,8 +48,26 @@ class BrowserWindow {
   maximize() {
     this.maximized = true;
   }
+  unmaximize() {
+    this.maximized = false;
+  }
   setFullScreen(value) {
     this.fullScreen = Boolean(value);
+  }
+  isMaximized() {
+    return this.maximized;
+  }
+  isFullScreen() {
+    return this.fullScreen;
+  }
+  setBounds(bounds) {
+    this.normalBounds = { ...bounds };
+  }
+  getNormalBounds() {
+    return {
+      width: this.normalBounds?.width ?? this.options.width,
+      height: this.normalBounds?.height ?? this.options.height,
+    };
   }
   loadURL(url) {
     loadedUrls.push(url);
