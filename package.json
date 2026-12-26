@@ -1,6 +1,6 @@
 {
   "name": "genesis-electron",
-  "version": "1.0.25",
+  "version": "1.0.26",
   "description": "Genesis MUD — Official Desktop Client",
   "main": "main.js",
   "author": "Genesis Mud",

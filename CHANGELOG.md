@@ -5,6 +5,17 @@ All notable changes to GenesisClient are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.26] - 2026-12-26
+
+### Added
+
+- Window start mode setting: Windowed, Maximized (default), or Full Screen
+- The game window remembers its last state and windowed size when it closes and reopens the same way on next launch
+
+### Changed
+
+- Default windowed size is now 1400×900 so 80-column game output and the magic map fit side by side. Existing untouched 1280×800 defaults are migrated, custom sizes are kept
+
 ## [1.0.25] - 2026-11-10
 
 ### Fixed
